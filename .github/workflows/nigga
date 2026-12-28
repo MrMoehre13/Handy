@@ -1,0 +1,22 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Bauen
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          f=$(find . -name gradlew | head -n 1)
+          if [ -z "$f" ]; then echo "gradlew fehlt im Repository"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          bash gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod
+          path: '**/build/libs/*.jar'
